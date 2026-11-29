@@ -41,11 +41,24 @@ def client(db_session):
 @pytest.fixture
 def ana(client):
     """Seed: user 'ana' with one ticket. Returns her token and ticket id."""
-    client.post("/auth/register", json={"username": "ana", "password": "ana_pw"})
-    token = client.post("/auth/login", json={"username": "ana", "password": "ana_pw"}).json()["access_token"]
-    ticket = client.post(
-        "/tickets",
-        json={"title": "Ana's ticket", "priority": "low"},
-        headers={"Authorization": f"Bearer {token}"},
-    ).json()
-    return {"token": token, "ticket_id": ticket["id"]}
+    payload = {"username": "ana", "password": "ana_pw"}
+    register_ana = client.post("/auth/register", json=payload)
+    assert register_ana.status_code == 201
+    user_id = register_ana.json()["id"]
+    login_response = client.post("/auth/login", json=payload)
+    assert login_response.status_code == 200
+    token = login_response.json()["access_token"]
+    create_ticket = client.post("/tickets",json={"title": "Ana's ticket", "priority": "low"},headers={"Authorization": f"Bearer {token}"})
+    assert create_ticket.status_code ==201
+    ticket_id = create_ticket.json()["id"]
+
+    return {"token": token, "ticket_id": ticket_id, "user_id":user_id}
+    
+
+@pytest.fixture
+def bob(client):
+    """Seed: user 'bob' """
+    payload = {"username": "bob", "password": "pw123" }
+    create_bob = client.post("/auth/register", json=payload)
+    assert create_bob.status_code == 201
+    return payload
