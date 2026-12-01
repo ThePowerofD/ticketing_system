@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException # type: ignore
 
 from ticket_app.dependencies import get_service, get_current_user
-from ticket_app.models import TicketIn, TicketOut, UserOut
+from ticket_app.models import TicketIn, TicketOut
 from ticket_app.service import DuplicateTitle, InvalidPriority, TicketService, TicketNotFound, NoTicketOwner
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])

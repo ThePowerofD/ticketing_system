@@ -1,14 +1,11 @@
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
 
 from ticket_app.auth_service import AuthService, InvalidToken
 from ticket_app.service import TicketService
-from ticket_app.store import TicketStore
-from ticket_app.user_store import UserStore
 from ticket_app.database import SessionLocal
-from sqlalchemy.orm import Session                          # ← NEW
 from ticket_app.pg_user_store import PostgresUserStore  
-    # ← NEW
 from ticket_app.pg_ticket_store import PostgresTicketStore
 
 bearer = HTTPBearer(auto_error=False)
