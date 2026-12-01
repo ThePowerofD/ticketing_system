@@ -37,6 +37,6 @@ def delete_ticket(
     try:
         service.delete(ticket_id, user_id=user["id"])
     except TicketNotFound:
-        raise HTTPException(status_code=404, detail="Ticket not found")
+        raise HTTPException(status_code=404, detail="TicketNotFound")
     except NoTicketOwner:
         raise HTTPException(status_code=403, detail="Not your ticket")
