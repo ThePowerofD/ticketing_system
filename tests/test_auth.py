@@ -69,15 +69,6 @@ def test_login_incorrect_password_returns_401(client,bob):
     assert 'detail' in body
     assert body['detail'] == "Incorrect username or password"
 
-def test_me_with_valid_token_returns_200():
-    #Arrange:
-    
-
-    #Act:
-    
-
-    #Assert:
-    pass
 def test_me_with_valid_token_returns_user(client, ana):
     #Arrange:
     headers = {"Authorization": f"Bearer {ana['token']}"}
