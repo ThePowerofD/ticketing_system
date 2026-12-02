@@ -37,7 +37,7 @@ def test_duplicate_username_returns_409(client,db_session):
     user_check= db_session.scalars(select(User).where(User.username =="bob")).all()
     assert len(user_check) == 1
 
-def test_login_unkown_user_returns_401(client):
+def test_login_unknown_user_returns_401(client):
     #Arrange: Payload for non-existing user
     payload = {"username": "bob", "password": "pw123"}
 
@@ -69,7 +69,7 @@ def test_login_incorrect_password_returns_401(client,bob):
     assert 'detail' in body
     assert body['detail'] == "Incorrect username or password"
 
-def test_example():
+def test_me_with_valid_token_returns_200():
     #Arrange:
     
 
@@ -94,7 +94,7 @@ def test_me_with_valid_token_returns_user(client, ana):
     assert "password_hash" not in body
 
 @pytest.mark.parametrize(["test_header", "expected_detail"], [({"Authorization": "Bearer abc.def.ghi"},"Invalid or expired token"),({},"Not authenticated")], ids=["garbage-token", "no-token"],)
-def test_no_token_invalid_token(client,test_header, expected_detail):
+def test_me_without_valid_token_returns_401(client,test_header, expected_detail):
     #Act:
     response = client.get("/auth/me", headers=test_header)
     
