@@ -1,0 +1,37 @@
+# compose.yaml — runs the ticket API + its PostgreSQL database together.
+# Start:  docker compose up --build -d     Stop: docker compose down
+# Wipe DB data too:                         docker compose down -v
+
+services:
+  # API: built from ./Dockerfile
+  api:
+    build: .
+    ports:
+      - "8000:8000"               # HOST:CONTAINER, must match uvicorn's --port in the Dockerfile
+    environment:
+      # Service name "db" is the hostname on the Compose network (NOT localhost:
+      # inside a container, localhost = the container itself).
+      DATABASE_URL: postgresql+psycopg://postgres:secret@db:5432/tickets
+      JWT_SECRET: dev-docker-secret-change-me
+    depends_on:
+      db:
+        condition: service_healthy   # wait until Postgres accepts connections
+
+  # Database: official Postgres image
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: secret   # same password DATABASE_URL uses
+      POSTGRES_DB: tickets        # created automatically on FIRST start
+    volumes:
+      - tickets_data:/var/lib/postgresql/data   # data survives down/up (not down -v)
+    ports:
+      - "5433:5432"               # optional psql access from your PC; 5432 is used by your old `pg`
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tickets"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  tickets_data:
