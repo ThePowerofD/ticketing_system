@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from strawberry.fastapi import GraphQLRouter   # Strawberry's FastAPI integration
 
 from ticket_app import auth_routes, routes
 
@@ -25,7 +26,9 @@ from ticket_app import orm_models  # noqa: F401
 #          (locally: localhost:5432/tickets; in Docker Compose: db:5432/tickets)
 from ticket_app.database import Base, engine
 from ticket_app.dependencies import get_session
-
+from ticket_app.graphql_schema import schema    # the GraphQL schema (graphql_schema.py)
+from ticket_app.dependencies import get_session, get_service   # ← add get_service
+from ticket_app.service import TicketService                   # ← NEW
 
 # ─────────────────────────────────────────────────────────────
 # Lifespan: code that runs ONCE when the app starts / stops
@@ -58,9 +61,22 @@ async def lifespan(app: FastAPI):
 # lifespan must be defined ABOVE this line: the app needs it at creation time.
 app = FastAPI(lifespan=lifespan)
 
-# Attach the route groups: /tickets (routes.py) and /auth (auth_routes.py).
+# ─────────────────────────────────────────────────────────────
+# REST routes: /tickets (routes.py) and /auth (auth_routes.py)
+# ─────────────────────────────────────────────────────────────
 app.include_router(routes.router)
 app.include_router(auth_routes.router)
+
+# ─────────────────────────────────────────────────────────────
+# GraphQL endpoint: /graphql
+# ─────────────────────────────────────────────────────────────
+# Gives every GraphQL request a TicketService (same one REST uses).
+# Resolvers read it as info.context["service"].
+async def get_graphql_context(service: TicketService = Depends(get_service)) -> dict:
+    return {"service": service}
+
+graphql_app = GraphQLRouter(schema, context_getter=get_graphql_context)
+app.include_router(graphql_app, prefix="/graphql")
 
 
 # ─────────────────────────────────────────────────────────────
