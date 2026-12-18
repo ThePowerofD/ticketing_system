@@ -40,3 +40,11 @@ def get_current_user(
         return auth.user_from_token(auth_header.credentials)
     except InvalidToken:
         raise HTTPException(status_code=401, detail="Invalid or expired token", headers={"WWW-Authenticate": "Bearer"})
+
+def get_optional_user(auth_header: HTTPAuthorizationCredentials | None = Depends(bearer), auth: AuthService = Depends(get_auth_service)) -> dict | None:
+    if auth_header is None:
+        return None
+    try:
+        return auth.user_from_token(auth_header.credentials)
+    except InvalidToken:
+        raise HTTPException(status_code=401, detail="Invalid or expired token", headers={"WWW-Authenticate": "Bearer"})

@@ -27,8 +27,8 @@ from ticket_app import orm_models  # noqa: F401
 from ticket_app.database import Base, engine
 from ticket_app.dependencies import get_session
 from ticket_app.graphql_schema import schema    # the GraphQL schema (graphql_schema.py)
-from ticket_app.dependencies import get_session, get_service   # ← add get_service
-from ticket_app.service import TicketService                   # ← NEW
+from ticket_app.dependencies import get_session, get_service, get_optional_user
+from ticket_app.service import TicketService  
 
 # ─────────────────────────────────────────────────────────────
 # Lifespan: code that runs ONCE when the app starts / stops
@@ -72,8 +72,8 @@ app.include_router(auth_routes.router)
 # ─────────────────────────────────────────────────────────────
 # Gives every GraphQL request a TicketService (same one REST uses).
 # Resolvers read it as info.context["service"].
-async def get_graphql_context(service: TicketService = Depends(get_service)) -> dict:
-    return {"service": service}
+async def get_graphql_context(service: TicketService = Depends(get_service), user: dict | None = Depends(get_optional_user)) -> dict:
+    return {"service": service, "user":user}
 
 graphql_app = GraphQLRouter(schema, context_getter=get_graphql_context)
 app.include_router(graphql_app, prefix="/graphql")
